@@ -78,7 +78,7 @@ const projects: Project[] = [
   {
     title: '(개인) KBO 기록 수집 및 분석 사이트 개발',
     period: '2026년 12월부터 현재까지',
-    desc: '한국 프로야구 10개 구단의 팀·선수 기록을 쉽게 찾아볼 수 있는 웹사이트 개발',
+    desc: '한국 프로야구 10개 구단의 팀·선수 기록을 쉽게 찾아볼 수 있는 모바일 웹사이트 개발',
     link: { href: 'https://qrunkbo.com', label: '큐런 바로가기' },
     images: [
       { src: '/images/projects/qrun-player.jpg', alt: 'Qrun 선수 기록 화면', width: 1179, height: 2295 },
