@@ -34,6 +34,14 @@ const interests = [
   },
 ]
 
+const valueLines = [
+  '탄생과 죽음 사이 그저 몇 년 정도 숨 쉬는 게 자연의 이치라고 생각합니다.',
+  '세상 모든 일을 그냥 재미로 하면서 살고 있습니다.',
+  '영화 매트릭스를 너무 어렸을 때 본 덕분에 낙관적 허무주의를 가지게 되었습니다.',
+  '일을 진행할 때는 목적과 방향성을 설정하는 것을 중요하게 생각합니다.',
+  '진행하다 보면 바뀌는 것은 당연하겠지만, 지금 하고 있는 일을 통해 어떤 것을 얻고자 하는지 명확히 하고자 합니다.',
+]
+
 type Project = {
   title: string
   period: string
@@ -130,10 +138,11 @@ export function InterestsSection() {
       <SpotlightSurface as="div" className="value-box">
         <span className="value-label">나의 가치관</span>
         <p className="value-text">
-          <span className="value-line">모든 하는 일의 목적과 방향성을 설정하는 것을 중요하게 생각합니다.</span>
-          <span className="value-line">
-            진행하다 보면 분명 바뀌겠지만, 지금 하고 있는 일을 통해 어떤 것을 얻고자 하는지 명확히 하고자 합니다.
-          </span>
+          {valueLines.map((line) => (
+            <span key={line} className="value-line">
+              {line}
+            </span>
+          ))}
         </p>
       </SpotlightSurface>
     </section>
