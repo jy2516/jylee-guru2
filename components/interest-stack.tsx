@@ -332,6 +332,10 @@ function solvedPieces(): LandedPiece[] {
   })
 }
 
+const SOLVED = solvedPieces()
+// Same breakpoint as the mobile layout in globals.css. Wider screens skip the game.
+const DESKTOP_QUERY = '(min-width: 821px)'
+
 type Rect = { left: number; top: number; width: number; height: number }
 
 type Finished = { pieces: LandedPiece[]; from: Rect }
@@ -339,7 +343,7 @@ type Finished = { pieces: LandedPiece[]; from: Rect }
 // 'game': the tetris covers the page. 'flying': the finished board travels to its slot. 'done': the page.
 type Phase = 'game' | 'flying' | 'done'
 
-const StackContext = createContext<{ phase: Phase; pieces: LandedPiece[] }>({ phase: 'game', pieces: [] })
+const StackContext = createContext<{ phase: Phase; pieces: LandedPiece[] }>({ phase: 'game', pieces: SOLVED })
 
 function FinishedBoard({ pieces }: { pieces: LandedPiece[] }) {
   return pieces.map((piece) => (
@@ -383,7 +387,6 @@ export function StackAside() {
     <aside className="stack-aside" aria-label="완성한 관심사 사진 테트리스">
       <div className="stack-head">
         <span>Interests</span>
-        <span className="stack-status">8개 모두 완성!</span>
       </div>
       <StackSlot className="stack-slot-aside" />
     </aside>
@@ -395,6 +398,17 @@ export function StackIntro({ children }: { children: ReactNode }) {
   const [finished, setFinished] = useState<Finished | null>(null)
   const flight = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
+
+  // Also fires when a phone is turned sideways, since CSS hides the game there.
+  useLayoutEffect(() => {
+    const desktop = window.matchMedia(DESKTOP_QUERY)
+    const showPage = () => {
+      if (desktop.matches) setPhase('done')
+    }
+    showPage()
+    desktop.addEventListener('change', showPage)
+    return () => desktop.removeEventListener('change', showPage)
+  }, [])
 
   const handleWin = useCallback((pieces: LandedPiece[], from: Rect) => {
     setFinished({ pieces, from })
@@ -425,11 +439,11 @@ export function StackIntro({ children }: { children: ReactNode }) {
   }, [phase, finished])
 
   useEffect(() => {
-    if (phase === 'done') page.current?.focus({ preventScroll: true })
-  }, [phase])
+    if (phase === 'done' && finished) page.current?.focus({ preventScroll: true })
+  }, [phase, finished])
 
   return (
-    <StackContext.Provider value={{ phase, pieces: finished?.pieces ?? [] }}>
+    <StackContext.Provider value={{ phase, pieces: finished?.pieces ?? SOLVED }}>
       <div ref={page} className="page-shell" inert={phase !== 'done'} tabIndex={-1}>
         {children}
       </div>
@@ -531,7 +545,7 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
   function skip() {
     if (timer.current) window.clearTimeout(timer.current)
     setFall(null)
-    setLanded(solvedPieces())
+    setLanded(SOLVED)
     setStatus('won')
   }
 
