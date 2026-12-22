@@ -28,6 +28,7 @@ type PieceSpec = {
   cells: Point[]
   src: string
   alt: string
+  focus?: string
 }
 
 type LandedPiece = {
@@ -59,94 +60,99 @@ const FLIGHT_MS = 1100
 // when they are packed without a single gap.
 const pieceSpecs: PieceSpec[] = [
   {
-    id: 'baseball',
+    id: 'stadium',
     cells: [
       [0, 0],
       [0, 1],
       [1, 1],
       [2, 1],
     ],
-    src: '/images/baseball.png',
-    alt: '야구장',
+    src: '/images/stadium.jpg',
+    alt: '잠실야구장 전경',
   },
   {
-    id: 'glove',
+    id: 'matrix',
     cells: [
       [0, 0],
       [1, 0],
       [2, 0],
       [2, 1],
     ],
-    src: '/images/glove.png',
-    alt: '야구 글러브와 공',
+    src: '/images/matrix.jpg',
+    alt: '영화 매트릭스',
   },
   {
-    id: 'economy',
+    id: 'sekai',
     cells: [
       [2, 0],
       [0, 1],
       [1, 1],
       [2, 1],
     ],
-    src: '/images/economy.png',
-    alt: '경제 신문',
+    src: '/images/sekai.jpg',
+    alt: '프로젝트 세카이 캐릭터들',
   },
   {
-    id: 'lightstick',
+    id: 'jamsil',
     cells: [
       [0, 0],
       [1, 0],
       [2, 0],
       [3, 0],
     ],
-    src: '/images/lightstick.png',
-    alt: '콘서트 응원봉',
+    src: '/images/jamsil.jpg',
+    alt: 'LG 트윈스 포스트시즌 응원석',
+    focus: '17.5% 40%',
   },
   {
-    id: 'chart',
+    id: 'book',
     cells: [
       [0, 0],
       [1, 0],
       [2, 0],
       [0, 1],
     ],
-    src: '/images/chart.png',
-    alt: '주식 차트',
+    src: '/images/book.jpg',
+    alt: '바다가 보이는 창가에서 읽는 책',
   },
   {
-    id: 'ai',
+    id: 'selfie',
     cells: [
       [0, 0],
       [1, 0],
       [0, 1],
       [1, 1],
     ],
-    src: '/images/ai.png',
-    alt: 'AI 공부',
+    src: '/images/selfie.jpg',
+    alt: '브이를 하고 찍은 셀카',
   },
   {
-    id: 'game',
+    id: 'idol',
     cells: [
       [2, 0],
       [0, 1],
       [1, 1],
       [2, 1],
     ],
-    src: '/images/game.png',
-    alt: '게임',
+    src: '/images/idol.jpg',
+    alt: 'KAWAII LAB. 단체 사진',
   },
   {
-    id: 'concert',
+    id: 'camel',
     cells: [
       [0, 0],
       [1, 0],
       [2, 0],
       [0, 1],
     ],
-    src: '/images/concert.png',
-    alt: '콘서트',
+    src: '/images/camel.jpg',
+    alt: '사막에서 낙타 타기',
   },
 ]
+
+function focusOf(id: string): CSSProperties {
+  return { objectPosition: pieceSpecs.find((p) => p.id === id)?.focus }
+}
 
 // Traces the polyomino's border clockwise (y-down) so any rotation gets a matching outline.
 function traceOutline(cells: Point[]): Point[] {
@@ -352,7 +358,15 @@ function FinishedBoard({ pieces }: { pieces: LandedPiece[] }) {
       }}
     >
       <RoundedShape shape={piece.shape} className="stack-shape">
-        <Image src={piece.src} alt={piece.alt} fill sizes="320px" loading="eager" className="stack-img" />
+        <Image
+          src={piece.src}
+          alt={piece.alt}
+          fill
+          sizes="320px"
+          loading="eager"
+          className="stack-img"
+          style={focusOf(piece.id)}
+        />
       </RoundedShape>
     </div>
   ))
@@ -624,6 +638,7 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
                     sizes="320px"
                     loading="eager"
                     className="stack-img"
+                    style={focusOf(piece.id)}
                   />
                 </RoundedShape>
               </div>
@@ -656,6 +671,7 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
                     sizes="320px"
                     loading="eager"
                     className="stack-img"
+                    style={focusOf(spec.id)}
                   />
                 </RoundedShape>
               </div>
