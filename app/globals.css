@@ -186,7 +186,7 @@ body {
   margin: 14px 0 24px;
   font-size: 1.02rem;
   color: var(--text);
-  max-width: 68ch;
+  max-width: 84ch;
 }
 
 /* 학력·전공·자격증 리스트형 */
@@ -728,16 +728,10 @@ body:has(.game-screen) {
   width: min(100%, calc((100vh - 120px) / 2));
 }
 
+/* 글이 테트리스보다 길면 그 아래로 이어지도록 float를 쓴다 */
 .hero {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
+  display: flow-root;
   margin-bottom: 24px;
-}
-
-.hero-text {
-  flex: 1;
-  min-width: 0;
 }
 
 .hero .hero-intro {
@@ -745,8 +739,13 @@ body:has(.game-screen) {
   word-break: keep-all;
 }
 
+.hero-line {
+  display: block;
+}
+
 .stack-slot-hero {
-  flex-shrink: 0;
+  float: right;
+  margin: 0 0 12px 20px;
   width: clamp(104px, 18vw, 160px);
 }
 
@@ -917,6 +916,12 @@ body:has(.game-screen) {
   color: var(--bg);
 }
 
+.stack-overlay .stack-replay {
+  width: min(100%, 150px);
+  padding: 9px 8px;
+  white-space: nowrap;
+}
+
 .stack-overlay.is-won {
   justify-content: flex-start;
   inset: 0 0 auto 0;
@@ -928,12 +933,6 @@ body:has(.game-screen) {
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 0.12em;
-}
-
-.stack-overlay-text {
-  font-size: 0.85rem;
-  line-height: 1.5;
-  text-wrap: pretty;
 }
 
 .stack-controls {

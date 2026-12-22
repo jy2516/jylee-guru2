@@ -673,12 +673,14 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
               <div className={`stack-overlay is-${status}`}>
                 <p className="stack-overlay-title">{status === 'over' ? 'GAME OVER' : 'CLEAR'}</p>
                 {status === 'over' && (
-                  <p className="stack-overlay-text">{`${landed.length - 1}개를 쌓았어요. 빈틈 없이 쌓아야 8개를 모두 볼 수 있어요.`}</p>
-                )}
-                {status === 'over' && (
-                  <button type="button" className="stack-replay" onClick={reset}>
-                    다시 하기
-                  </button>
+                  <>
+                    <button type="button" className="stack-replay" onClick={reset}>
+                      다시 하기
+                    </button>
+                    <button type="button" className="stack-replay" onClick={skip}>
+                      페이지 바로가기
+                    </button>
+                  </>
                 )}
               </div>
             )}

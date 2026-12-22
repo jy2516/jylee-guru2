@@ -3,6 +3,14 @@ import { StackSlot } from './interest-stack'
 import { ProjectMedia, type ProjectImage } from './project-media'
 import { SpotlightSurface } from './spotlight-surface'
 
+const introLines = [
+  '안녕하세요.',
+  '학교에서 컴퓨터와 경제학을 공부하고 있으며, 논문만 쓰면 졸업합니다.',
+  '최근 SABR에 가입하게 되어, 요즘 취미는 야구 기록 분석입니다.',
+  '언제나 모험을 꿈꾸며 소설, 영화, 전시와 같이 다양한 해석이 나올 수 있는 컨텐츠를 즐겨 봅니다.',
+  '세상의 모든 아름답고 귀여운 것들, 특히 아이돌과 게임을 좋아합니다.',
+]
+
 const profileMeta = [
   { label: '학력 및 전공', lines: ['서울여자대학교', '정보보호학과(22학번), 경제학과 복수전공'] },
   { label: '자격증', lines: ['정보처리기사, 운전면허(2종보통)'] },
@@ -74,14 +82,17 @@ export function ProfileSection() {
   return (
     <section className="section" id="profile">
       <div className="hero">
+        <StackSlot className="stack-slot-hero" />
         <div className="hero-text">
           <h1 className="hero-name">이정연</h1>
           <p className="hero-intro">
-            안녕하세요. 대학에서 컴퓨터와 경제학을 공부하고 있으며, 요즘 취미는 야구 데이터 분석입니다. 아이돌과 게임을
-            좋아합니다.
+            {introLines.map((line) => (
+              <span key={line} className="hero-line">
+                {line}
+              </span>
+            ))}
           </p>
         </div>
-        <StackSlot className="stack-slot-hero" />
       </div>
       <dl className="meta-list">
         {profileMeta.map(({ label, lines }) => (
