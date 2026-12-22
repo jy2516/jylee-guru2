@@ -63,6 +63,7 @@ body {
 
 /* 좌측 메뉴 네이비 세로 인디케이터 */
 .nav-link {
+  word-break: keep-all;
   position: relative;
   display: block;
   padding: 10px 14px 10px 18px;
@@ -861,6 +862,11 @@ body:has(.game-screen.is-replay) {
   :root {
     --aside-w: 250px;
     --sidebar-w: 190px;
+  }
+
+  .sidebar {
+    padding-right: 10px;
+    padding-left: 10px;
   }
 
   .main {
