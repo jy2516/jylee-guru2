@@ -62,7 +62,7 @@ const projects: Project[] = [
     ],
   },
   {
-    title: '(팀) 수협은행 리스크관리부 HOUSE VIEW 기사 작성',
+    title: '(팀) 수협은행 리스크관리그룹 HOUSE VIEW 기사 작성',
     period: '2026년 11월부터 12월까지',
     desc: '은행이 자체 개발한 미국 경기 침체 모델을 활용한 분석',
     images: [
