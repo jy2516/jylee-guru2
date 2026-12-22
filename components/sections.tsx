@@ -4,9 +4,8 @@ import { ProjectMedia, type ProjectImage } from './project-media'
 import { SpotlightSurface } from './spotlight-surface'
 
 const profileMeta = [
-  { label: '학력', value: '서울여자대학교' },
-  { label: '전공', value: '정보보호학과, 경제학과 복수전공' },
-  { label: '자격증', value: '정보처리기사, 운전면허(2종보통)' },
+  { label: '학력 및 전공', lines: ['서울여자대학교', '정보보호학과(22학번), 경제학과 복수전공'] },
+  { label: '자격증', lines: ['정보처리기사, 운전면허(2종보통)'] },
 ]
 
 const interests = [
@@ -85,10 +84,16 @@ export function ProfileSection() {
         <StackSlot className="stack-slot-hero" />
       </div>
       <dl className="meta-list">
-        {profileMeta.map(({ label, value }) => (
+        {profileMeta.map(({ label, lines }) => (
           <div className="meta-row" key={label}>
             <dt className="meta-label">{label}</dt>
-            <dd className="meta-value">{value}</dd>
+            <dd className="meta-value">
+              {lines.map((line) => (
+                <span key={line} className="meta-line">
+                  {line}
+                </span>
+              ))}
+            </dd>
           </div>
         ))}
       </dl>
