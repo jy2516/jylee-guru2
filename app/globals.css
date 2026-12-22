@@ -758,7 +758,7 @@ body:has(.game-screen) {
   word-break: keep-all;
 }
 
-/* 넓은 화면은 이름 왼쪽, 좁은 화면은 테트리스가 오른쪽에 있으므로 이름 위 */
+/* PC는 이름 왼쪽, 모바일은 테트리스가 오른쪽에 있으므로 이름 위 */
 .hero-photo {
   display: block;
   width: 72px;
@@ -768,16 +768,16 @@ body:has(.game-screen) {
   border-radius: 8px;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 821px) {
   .hero-text {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 28px;
+    column-gap: 24px;
   }
 
   .hero-photo {
     grid-row: 1 / span 2;
-    width: 132px;
+    width: clamp(92px, 10vw, 132px);
     margin: 4px 0 0;
   }
 

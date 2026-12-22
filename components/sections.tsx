@@ -99,6 +99,7 @@ export function ProfileSection() {
             width={425}
             height={567}
             sizes="120px"
+            loading="eager"
             className="hero-photo"
           />
           <h1 className="hero-name">이정연</h1>
