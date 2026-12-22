@@ -1,4 +1,5 @@
 import { LinkButton } from './link-button'
+import { StackSlot } from './interest-stack'
 import { SpotlightSurface } from './spotlight-surface'
 
 const profileMeta = [
@@ -48,11 +49,16 @@ const projects = [
 export function ProfileSection() {
   return (
     <section className="section" id="profile">
-      <h1 className="hero-name">이정연</h1>
-      <p className="hero-intro">
-        안녕하세요. 대학에서 컴퓨터와 경제학을 공부하고 있으며, 요즘 취미는 야구 데이터 분석입니다. 아이돌과
-        게임을 좋아합니다.
-      </p>
+      <div className="hero">
+        <div className="hero-text">
+          <h1 className="hero-name">이정연</h1>
+          <p className="hero-intro">
+            안녕하세요. 대학에서 컴퓨터와 경제학을 공부하고 있으며, 요즘 취미는 야구 데이터 분석입니다. 아이돌과 게임을
+            좋아합니다.
+          </p>
+        </div>
+        <StackSlot className="stack-slot-hero" />
+      </div>
       <dl className="meta-list">
         {profileMeta.map(({ label, value }) => (
           <div className="meta-row" key={label}>

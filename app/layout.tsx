@@ -34,6 +34,9 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"
         />
+        <noscript>
+          <style>{'.game-screen{display:none!important}body{overflow:auto!important}'}</style>
+        </noscript>
       </head>
       <body>
         {children}

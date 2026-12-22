@@ -3,12 +3,14 @@
 import Image from 'next/image'
 import { ArrowDown, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react'
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react'
 
@@ -39,8 +41,9 @@ type LandedPiece = {
 
 type Status = 'playing' | 'falling' | 'over' | 'won'
 
-const GAP_PX = 3
-const CORNER_RADIUS_PX = 10
+// Relative to one cell, so a finished board looks identical at any size.
+const GAP_RATIO = 0.04
+const CORNER_RADIUS_RATIO = 0.14
 const BOARD_COLS = 4
 const BOARD_ROWS = 8
 // Empty rows above the ceiling where the next piece waits before it drops.
@@ -48,18 +51,101 @@ const SPAWN_ROWS = 2
 const TOTAL_ROWS = BOARD_ROWS + SPAWN_ROWS
 const MS_PER_ROW = 110
 const BASE_DROP_MS = 260
+// How long the finished board stays put before it flies to its place on the page.
+const CLEAR_HOLD_MS = 900
+const FLIGHT_MS = 1100
 
 // The 8 pieces cover exactly 4 × 8 = 32 cells, so the board only fits them all
 // when they are packed without a single gap.
 const pieceSpecs: PieceSpec[] = [
-  { id: 'baseball', cells: [[0, 0], [0, 1], [1, 1], [2, 1]], src: '/images/baseball.png', alt: '야구장' },
-  { id: 'glove', cells: [[0, 0], [1, 0], [2, 0], [2, 1]], src: '/images/glove.png', alt: '야구 글러브와 공' },
-  { id: 'economy', cells: [[2, 0], [0, 1], [1, 1], [2, 1]], src: '/images/economy.png', alt: '경제 신문' },
-  { id: 'lightstick', cells: [[0, 0], [1, 0], [2, 0], [3, 0]], src: '/images/lightstick.png', alt: '콘서트 응원봉' },
-  { id: 'chart', cells: [[0, 0], [1, 0], [2, 0], [0, 1]], src: '/images/chart.png', alt: '주식 차트' },
-  { id: 'ai', cells: [[0, 0], [1, 0], [0, 1], [1, 1]], src: '/images/ai.png', alt: 'AI 공부' },
-  { id: 'game', cells: [[2, 0], [0, 1], [1, 1], [2, 1]], src: '/images/game.png', alt: '게임' },
-  { id: 'concert', cells: [[0, 0], [1, 0], [2, 0], [0, 1]], src: '/images/concert.png', alt: '콘서트' },
+  {
+    id: 'baseball',
+    cells: [
+      [0, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ],
+    src: '/images/baseball.png',
+    alt: '야구장',
+  },
+  {
+    id: 'glove',
+    cells: [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [2, 1],
+    ],
+    src: '/images/glove.png',
+    alt: '야구 글러브와 공',
+  },
+  {
+    id: 'economy',
+    cells: [
+      [2, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ],
+    src: '/images/economy.png',
+    alt: '경제 신문',
+  },
+  {
+    id: 'lightstick',
+    cells: [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [3, 0],
+    ],
+    src: '/images/lightstick.png',
+    alt: '콘서트 응원봉',
+  },
+  {
+    id: 'chart',
+    cells: [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+    ],
+    src: '/images/chart.png',
+    alt: '주식 차트',
+  },
+  {
+    id: 'ai',
+    cells: [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+    ],
+    src: '/images/ai.png',
+    alt: 'AI 공부',
+  },
+  {
+    id: 'game',
+    cells: [
+      [2, 0],
+      [0, 1],
+      [1, 1],
+      [2, 1],
+    ],
+    src: '/images/game.png',
+    alt: '게임',
+  },
+  {
+    id: 'concert',
+    cells: [
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [0, 1],
+    ],
+    src: '/images/concert.png',
+    alt: '콘서트',
+  },
 ]
 
 // Traces the polyomino's border clockwise (y-down) so any rotation gets a matching outline.
@@ -148,7 +234,7 @@ function toClipPath({ outline, w, h }: Shape) {
   const dirs = insetDirections(outline)
   const points = outline.map(([x, y], i) => {
     const [inX, inY] = dirs[i]
-    return `calc(${(x / w) * 100}% + ${inX * GAP_PX}px) calc(${(y / h) * 100}% + ${inY * GAP_PX}px)`
+    return `${((x + inX * GAP_RATIO) / w) * 100}% ${((y + inY * GAP_RATIO) / h) * 100}%`
   })
   return `polygon(${points.join(', ')})`
 }
@@ -156,9 +242,10 @@ function toClipPath({ outline, w, h }: Shape) {
 // clip-path: path() only accepts pixels, so corners are rounded against the measured size.
 function toRoundedClipPath({ outline, w, h }: Shape, width: number, height: number) {
   const dirs = insetDirections(outline)
+  const cell = width / w
   const pts = outline.map(([x, y], i): Point => [
-    (x / w) * width + dirs[i][0] * GAP_PX,
-    (y / h) * height + dirs[i][1] * GAP_PX,
+    (x / w) * width + dirs[i][0] * GAP_RATIO * cell,
+    (y / h) * height + dirs[i][1] * GAP_RATIO * cell,
   ])
   const n = pts.length
   const fmt = ([x, y]: Point) => `${x.toFixed(2)} ${y.toFixed(2)}`
@@ -168,7 +255,7 @@ function toRoundedClipPath({ outline, w, h }: Shape, width: number, height: numb
     const next = pts[(i + 1) % n]
     const lenIn = Math.hypot(cur[0] - prev[0], cur[1] - prev[1])
     const lenOut = Math.hypot(next[0] - cur[0], next[1] - cur[1])
-    const r = Math.min(CORNER_RADIUS_PX, lenIn / 2, lenOut / 2)
+    const r = Math.min(CORNER_RADIUS_RATIO * cell, lenIn / 2, lenOut / 2)
     const before: Point = [cur[0] - ((cur[0] - prev[0]) / lenIn) * r, cur[1] - ((cur[1] - prev[1]) / lenIn) * r]
     const after: Point = [cur[0] + ((next[0] - cur[0]) / lenOut) * r, cur[1] + ((next[1] - cur[1]) / lenOut) * r]
     d += `${i === 0 ? 'M' : 'L'} ${fmt(before)} Q ${fmt(cur)} ${fmt(after)} `
@@ -180,9 +267,11 @@ function RoundedShape({ shape, className, children }: { shape: Shape; className:
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ width: number; height: number } | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
+    // Measure before the first paint so the corners never flash unrounded.
+    if (el.offsetWidth) setSize({ width: el.offsetWidth, height: el.offsetHeight })
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       setSize({ width, height })
@@ -215,7 +304,110 @@ function prefersReducedMotion() {
 
 const initialShape = toShape(pieceSpecs[0].cells)
 
-export function InterestStack() {
+type Rect = { left: number; top: number; width: number; height: number }
+
+type Finished = { pieces: LandedPiece[]; from: Rect }
+
+// 'game': the tetris covers the page. 'flying': the finished board travels to its slot. 'done': the page.
+type Phase = 'game' | 'flying' | 'done'
+
+const StackContext = createContext<{ phase: Phase; pieces: LandedPiece[] }>({ phase: 'game', pieces: [] })
+
+function FinishedBoard({ pieces }: { pieces: LandedPiece[] }) {
+  return pieces.map((piece) => (
+    <div
+      key={piece.id}
+      className="stack-piece"
+      style={{
+        left: `${(piece.col / BOARD_COLS) * 100}%`,
+        width: `${(piece.shape.w / BOARD_COLS) * 100}%`,
+        top: `${(piece.row / BOARD_ROWS) * 100}%`,
+        height: `${(piece.shape.h / BOARD_ROWS) * 100}%`,
+      }}
+    >
+      <RoundedShape shape={piece.shape} className="stack-shape">
+        <Image src={piece.src} alt={piece.alt} fill sizes="320px" loading="eager" className="stack-img" />
+      </RoundedShape>
+    </div>
+  ))
+}
+
+// The place on the page where the finished board ends up. CSS shows one slot per screen size.
+export function StackSlot({ className }: { className: string }) {
+  const { phase, pieces } = useContext(StackContext)
+  return (
+    <div className={`stack-slot ${className}${phase === 'done' ? ' is-filled' : ''}`} data-stack-slot="">
+      <FinishedBoard pieces={pieces} />
+    </div>
+  )
+}
+
+export function StackAside() {
+  return (
+    <aside className="stack-aside" aria-label="완성한 관심사 사진 테트리스">
+      <div className="stack-head">
+        <span>Interests</span>
+        <span className="stack-status">8개 모두 완성!</span>
+      </div>
+      <StackSlot className="stack-slot-aside" />
+    </aside>
+  )
+}
+
+export function StackIntro({ children }: { children: ReactNode }) {
+  const [phase, setPhase] = useState<Phase>('game')
+  const [finished, setFinished] = useState<Finished | null>(null)
+  const flight = useRef<HTMLDivElement>(null)
+  const page = useRef<HTMLDivElement>(null)
+
+  const handleWin = useCallback((pieces: LandedPiece[], from: Rect) => {
+    setFinished({ pieces, from })
+    setPhase(prefersReducedMotion() ? 'done' : 'flying')
+  }, [])
+
+  useLayoutEffect(() => {
+    if (phase !== 'flying' || !finished || !flight.current) return
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    const slot = [...document.querySelectorAll<HTMLElement>('[data-stack-slot]')].find((el) => el.offsetWidth > 0)
+    if (!slot) {
+      setPhase('done')
+      return
+    }
+    const { from } = finished
+    const to = slot.getBoundingClientRect()
+    const animation = flight.current.animate(
+      [
+        { transform: 'none' },
+        {
+          transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`,
+        },
+      ],
+      { duration: FLIGHT_MS, easing: 'cubic-bezier(0.65, 0, 0.2, 1)', fill: 'forwards' },
+    )
+    animation.onfinish = () => setPhase('done')
+    return () => animation.cancel()
+  }, [phase, finished])
+
+  useEffect(() => {
+    if (phase === 'done') page.current?.focus({ preventScroll: true })
+  }, [phase])
+
+  return (
+    <StackContext.Provider value={{ phase, pieces: finished?.pieces ?? [] }}>
+      <div ref={page} className="page-shell" inert={phase !== 'done'} tabIndex={-1}>
+        {children}
+      </div>
+      {phase !== 'done' && <StackGame leaving={phase === 'flying'} onWin={handleWin} />}
+      {phase === 'flying' && finished && (
+        <div ref={flight} className="stack-flight" style={finished.from} aria-hidden="true">
+          <FinishedBoard pieces={finished.pieces} />
+        </div>
+      )}
+    </StackContext.Provider>
+  )
+}
+
+function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: LandedPiece[], from: Rect) => void }) {
   const [board, setBoard] = useState(emptyBoard)
   const [landed, setLanded] = useState<LandedPiece[]>([])
   const [index, setIndex] = useState(0)
@@ -224,12 +416,26 @@ export function InterestStack() {
   const [status, setStatus] = useState<Status>('playing')
   const [fall, setFall] = useState<{ row: number; ms: number } | null>(null)
   const timer = useRef<number | null>(null)
+  const well = useRef<HTMLDivElement>(null)
 
-  useEffect(() => () => {
-    if (timer.current) window.clearTimeout(timer.current)
-  }, [])
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current)
+    },
+    [],
+  )
+
+  useEffect(() => {
+    if (status !== 'won') return
+    const hold = window.setTimeout(() => {
+      const { left, top, width, height } = well.current!.getBoundingClientRect()
+      onWin(landed, { left, top, width, height })
+    }, CLEAR_HOLD_MS)
+    return () => window.clearTimeout(hold)
+  }, [status, landed, onWin])
 
   const spec = pieceSpecs[index]
+  const upcoming = pieceSpecs[index + 1]
   const active = status === 'playing' || status === 'falling'
   const landingRow = active ? findLandingRow(board, shape, col) : 0
 
@@ -300,124 +506,170 @@ export function InterestStack() {
     setStatus('playing')
   }
 
-  function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const actions: Record<string, () => void> = {
-      ArrowLeft: () => move(-1),
-      ArrowRight: () => move(1),
-      ArrowUp: rotate,
-      r: rotate,
-      R: rotate,
-      ArrowDown: drop,
-      ' ': drop,
-      Enter: drop,
+  // Listens on the window so the keys work right away, without clicking the board first.
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const onButton = e.target instanceof HTMLElement && e.target.closest('button')
+      if (onButton && (e.key === ' ' || e.key === 'Enter')) return
+      const actions: Record<string, () => void> = {
+        ArrowLeft: () => move(-1),
+        ArrowRight: () => move(1),
+        ArrowUp: rotate,
+        r: rotate,
+        R: rotate,
+        ArrowDown: drop,
+        ' ': drop,
+        Enter: drop,
+      }
+      const action = actions[e.key]
+      if (!action) return
+      e.preventDefault()
+      if (!e.repeat || e.key === 'ArrowLeft' || e.key === 'ArrowRight') action()
     }
-    const action = actions[e.key]
-    if (!action) return
-    e.preventDefault()
-    action()
-  }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [move, rotate, drop])
 
   const statusText =
-    status === 'over'
-      ? '천장에 닿았어요'
-      : status === 'won'
-        ? '8개 모두 완성!'
-        : `${index + 1} / ${pieceSpecs.length}`
+    status === 'over' ? '천장에 닿았어요' : status === 'won' ? '8개 모두 완성!' : `${index + 1} / ${pieceSpecs.length}`
 
   return (
-    <aside className="stack-aside" aria-label="관심사 사진 테트리스">
-      <div className="stack-head">
-        <span>Interests</span>
-        <span className="stack-status" aria-live="polite">
-          {statusText}
-        </span>
-      </div>
+    <section className={`game-screen${leaving ? ' is-leaving' : ''}`} aria-label="관심사 사진 테트리스">
+      <div className="game-panel">
+        <p className="game-guide">사진 8개를 빈틈없이 쌓으면 자기소개가 열려요</p>
+        <div className="stack-head">
+          <span>Interests</span>
+          <span className="stack-status" aria-live="polite">
+            {statusText}
+          </span>
+        </div>
 
-      <div
-        className={`stack-board${status === 'playing' ? ' is-playable' : ''}${status === 'over' ? ' is-over' : ''}`}
-        role="application"
-        aria-label="사진 테트리스 보드. 왼쪽, 오른쪽 화살표로 이동, 위쪽 화살표로 회전, 스페이스로 떨어뜨리기"
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-      >
-        <div className="stack-field">
-          <div className="stack-spawn" style={{ height: `${(SPAWN_ROWS / TOTAL_ROWS) * 100}%` }} aria-hidden="true">
-            {status === 'playing' && <span className="stack-hint">아래 버튼으로 이동 · 회전</span>}
-          </div>
-
-          {landed.map((piece) => (
-            <div key={piece.id} className="stack-piece is-landed" style={placement(piece.shape, piece.col, piece.row)}>
-              <RoundedShape shape={piece.shape} className="stack-shape">
-                <Image src={piece.src || '/placeholder.svg'} alt={piece.alt} fill sizes="320px" className="stack-img" />
-              </RoundedShape>
-            </div>
-          ))}
-
-          {status === 'playing' && (
+        <div
+          className={`stack-board${status === 'playing' ? ' is-playable' : ''}${status === 'over' ? ' is-over' : ''}`}
+          role="application"
+          aria-label="사진 테트리스 보드. 왼쪽, 오른쪽 화살표로 이동, 위쪽 화살표로 회전, 스페이스로 떨어뜨리기"
+          tabIndex={0}
+        >
+          <div className="stack-field">
             <div
-              className={`stack-ghost${landingRow < 0 ? ' is-danger' : ''}`}
+              className="stack-spawn"
+              style={{ height: `${(SPAWN_ROWS / TOTAL_ROWS) * 100}%` }}
               aria-hidden="true"
-              style={placement(shape, col, landingRow)}
-            >
-              <RoundedShape shape={shape} className="stack-ghost-fill" />
-            </div>
-          )}
+            ></div>
 
-          {active && (
             <div
-              key={spec.id}
-              className={`stack-piece ${status === 'falling' ? 'is-falling' : 'is-waiting'}`}
-              style={{
-                ...placement(shape, col, fall ? fall.row : -shape.h),
-                transitionDuration: fall ? `${fall.ms}ms` : undefined,
-              }}
-            >
-              <RoundedShape shape={shape} className="stack-shape">
-                <Image src={spec.src || '/placeholder.svg'} alt={spec.alt} fill sizes="320px" className="stack-img" />
-              </RoundedShape>
-            </div>
-          )}
+              ref={well}
+              className="stack-well"
+              style={{ top: `${(SPAWN_ROWS / TOTAL_ROWS) * 100}%` }}
+              aria-hidden="true"
+            />
 
-          {(status === 'over' || status === 'won') && (
-            <div className={`stack-overlay is-${status}`}>
-              <p className="stack-overlay-title">{status === 'over' ? 'GAME OVER' : 'CLEAR'}</p>
-              <p className="stack-overlay-text">
-                {status === 'over'
-                  ? `${landed.length - 1}개를 쌓았어요. 빈틈 없이 쌓아야 8개를 모두 볼 수 있어요.`
-                  : '빈틈 없이 8개 사진을 모두 쌓았어요.'}
-              </p>
-              <button
-                type="button"
-                className="stack-replay"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  reset()
+            {upcoming && (
+              <div className="stack-preload" aria-hidden="true">
+                <Image src={upcoming.src} alt="" fill sizes="320px" loading="eager" />
+              </div>
+            )}
+
+            {landed.map((piece) => (
+              <div
+                key={piece.id}
+                className="stack-piece is-landed"
+                style={placement(piece.shape, piece.col, piece.row)}
+              >
+                <RoundedShape shape={piece.shape} className="stack-shape">
+                  <Image
+                    src={piece.src || '/placeholder.svg'}
+                    alt={piece.alt}
+                    fill
+                    sizes="320px"
+                    loading="eager"
+                    className="stack-img"
+                  />
+                </RoundedShape>
+              </div>
+            ))}
+
+            {status === 'playing' && (
+              <div
+                className={`stack-ghost${landingRow < 0 ? ' is-danger' : ''}`}
+                aria-hidden="true"
+                style={placement(shape, col, landingRow)}
+              >
+                <RoundedShape shape={shape} className="stack-ghost-fill" />
+              </div>
+            )}
+
+            {active && (
+              <div
+                key={spec.id}
+                className={`stack-piece ${status === 'falling' ? 'is-falling' : 'is-waiting'}`}
+                style={{
+                  ...placement(shape, col, fall ? fall.row : -shape.h),
+                  transitionDuration: fall ? `${fall.ms}ms` : undefined,
                 }}
               >
-                다시 하기
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+                <RoundedShape shape={shape} className="stack-shape">
+                  <Image
+                    src={spec.src || '/placeholder.svg'}
+                    alt={spec.alt}
+                    fill
+                    sizes="320px"
+                    loading="eager"
+                    className="stack-img"
+                  />
+                </RoundedShape>
+              </div>
+            )}
 
-      <div className="stack-controls">
-        <button type="button" className="stack-ctrl" onClick={() => move(-1)} disabled={status !== 'playing'} aria-label="왼쪽으로 이동">
-          <ArrowLeft aria-hidden="true" />
-        </button>
-        <button type="button" className="stack-ctrl" onClick={rotate} disabled={status !== 'playing'}>
-          <RotateCw aria-hidden="true" />
-          <span>회전</span>
-        </button>
-        <button type="button" className="stack-ctrl" onClick={() => move(1)} disabled={status !== 'playing'} aria-label="오른쪽으로 이동">
-          <ArrowRight aria-hidden="true" />
-        </button>
-        <button type="button" className="stack-ctrl is-primary" onClick={drop} disabled={status !== 'playing'}>
-          <ArrowDown aria-hidden="true" />
-          <span>떨어뜨리기</span>
-        </button>
+            {(status === 'over' || status === 'won') && (
+              <div className={`stack-overlay is-${status}`}>
+                <p className="stack-overlay-title">{status === 'over' ? 'GAME OVER' : 'CLEAR'}</p>
+                <p className="stack-overlay-text">
+                  {status === 'over'
+                    ? `${landed.length - 1}개를 쌓았어요. 빈틈 없이 쌓아야 8개를 모두 볼 수 있어요.`
+                    : '빈틈 없이 8개 사진을 모두 쌓았어요.'}
+                </p>
+                {status === 'over' && (
+                  <button type="button" className="stack-replay" onClick={reset}>
+                    다시 하기
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="stack-controls">
+          <button
+            type="button"
+            className="stack-ctrl"
+            onClick={() => move(-1)}
+            disabled={status !== 'playing'}
+            aria-label="왼쪽으로 이동"
+          >
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <button type="button" className="stack-ctrl" onClick={rotate} disabled={status !== 'playing'}>
+            <RotateCw aria-hidden="true" />
+            <span>회전</span>
+          </button>
+          <button
+            type="button"
+            className="stack-ctrl"
+            onClick={() => move(1)}
+            disabled={status !== 'playing'}
+            aria-label="오른쪽으로 이동"
+          >
+            <ArrowRight aria-hidden="true" />
+          </button>
+          <button type="button" className="stack-ctrl is-primary" onClick={drop} disabled={status !== 'playing'}>
+            <ArrowDown aria-hidden="true" />
+            <span>떨어뜨리기</span>
+          </button>
+        </div>
+        <p className="stack-keys">← → 이동 · ↑ 회전 · Space 떨어뜨리기</p>
       </div>
-      <p className="stack-keys">← → 이동 · ↑ 회전 · Space 떨어뜨리기</p>
-    </aside>
+    </section>
   )
 }
