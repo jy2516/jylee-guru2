@@ -50,7 +50,13 @@ export function ProjectMedia({ images }: { images: ProjectImage[] }) {
             onClick={() => open(i)}
             aria-label={`${image.alt} 크게 보기`}
           >
-            <Image src={image.src} alt="" fill sizes="(max-width: 820px) 100vw, 400px" className="project-thumb-img" />
+            <Image
+              src={image.src.replace('.jpg', '-thumb.webp')}
+              alt=""
+              fill
+              sizes="(max-width: 820px) 100vw, 400px"
+              className="project-thumb-img"
+            />
           </button>
         ))}
       </div>

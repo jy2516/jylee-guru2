@@ -857,6 +857,30 @@ body:has(.game-screen.is-replay) {
   width: min(100%, calc((100vh - 172px) / 2));
 }
 
+@media (min-width: 980px) and (max-width: 1139px) {
+  :root {
+    --aside-w: 250px;
+    --sidebar-w: 190px;
+  }
+
+  .main {
+    padding-right: 24px;
+    padding-left: 28px;
+  }
+
+  .stack-aside {
+    padding-right: 24px;
+  }
+
+  .game-aside .stack-ctrl svg + span {
+    margin-left: 0;
+  }
+
+  .game-aside .stack-ctrl:has(span) svg {
+    display: none;
+  }
+}
+
 /* PC에서는 오른쪽 열 안에서 바로 플레이한다 */
 .game-aside .game-panel {
   --cell: clamp(28px, min((var(--aside-w) - 42px) / 4, (100vh - 250px) / 10), 74px);
@@ -900,7 +924,7 @@ body:has(.game-screen.is-replay) {
   display: none;
 }
 
-@media (min-width: 1140px) {
+@media (min-width: 980px) {
   .stack-hero {
     display: none;
   }
@@ -1135,6 +1159,7 @@ body:has(.game-screen.is-replay) {
 }
 
 .stack-keys {
+  word-break: keep-all;
   font-size: 0.72rem;
   color: var(--muted);
   text-align: center;

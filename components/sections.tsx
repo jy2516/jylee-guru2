@@ -94,7 +94,7 @@ export function ProfileSection() {
         <StackHero />
         <div className="hero-text">
           <Image
-            src="/images/profile.jpg"
+            src="/images/profile.webp"
             alt="이정연 증명사진"
             width={425}
             height={567}

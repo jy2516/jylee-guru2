@@ -67,7 +67,7 @@ const pieceSpecs: PieceSpec[] = [
       [1, 1],
       [2, 1],
     ],
-    src: '/images/stadium.jpg',
+    src: '/images/stadium.webp',
     alt: '잠실야구장 전경',
   },
   {
@@ -78,7 +78,7 @@ const pieceSpecs: PieceSpec[] = [
       [2, 0],
       [2, 1],
     ],
-    src: '/images/matrix.jpg',
+    src: '/images/matrix.webp',
     alt: '영화 매트릭스',
   },
   {
@@ -89,7 +89,7 @@ const pieceSpecs: PieceSpec[] = [
       [1, 1],
       [2, 1],
     ],
-    src: '/images/sekai.jpg',
+    src: '/images/sekai.webp',
     alt: '프로젝트 세카이 캐릭터들',
   },
   {
@@ -100,7 +100,7 @@ const pieceSpecs: PieceSpec[] = [
       [2, 0],
       [3, 0],
     ],
-    src: '/images/jamsil.jpg',
+    src: '/images/jamsil.webp',
     alt: 'LG 트윈스 포스트시즌 응원석',
     focus: '17.5% 40%',
   },
@@ -112,7 +112,7 @@ const pieceSpecs: PieceSpec[] = [
       [2, 0],
       [0, 1],
     ],
-    src: '/images/book.jpg',
+    src: '/images/book.webp',
     alt: '바다가 보이는 창가에서 읽는 책',
   },
   {
@@ -123,7 +123,7 @@ const pieceSpecs: PieceSpec[] = [
       [0, 1],
       [1, 1],
     ],
-    src: '/images/selfie.jpg',
+    src: '/images/selfie.webp',
     alt: '브이를 하고 찍은 셀카',
   },
   {
@@ -134,7 +134,7 @@ const pieceSpecs: PieceSpec[] = [
       [1, 1],
       [2, 1],
     ],
-    src: '/images/idol.jpg',
+    src: '/images/idol.webp',
     alt: 'KAWAII LAB. 단체 사진',
   },
   {
@@ -145,7 +145,7 @@ const pieceSpecs: PieceSpec[] = [
       [2, 0],
       [0, 1],
     ],
-    src: '/images/camel.jpg',
+    src: '/images/camel.webp',
     alt: '사막에서 낙타 타기',
   },
 ]
@@ -336,7 +336,7 @@ const SOLVED = solvedPieces()
 // Same breakpoint as the mobile layout in globals.css. Wider screens skip the game.
 const DESKTOP_QUERY = '(min-width: 821px)'
 // From this width the page has a side column with room to play in place.
-const ASIDE_QUERY = '(min-width: 1140px)'
+const ASIDE_QUERY = '(min-width: 980px)'
 
 type Rect = { left: number; top: number; width: number; height: number }
 
