@@ -574,7 +574,9 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
         건너뛰기
       </button>
       <div className="game-panel">
-        <p className="game-guide">사진 8개를 빈틈없이 쌓으면 자기소개가 열려요</p>
+        <p className="game-guide">
+          <span className="game-badge">MISSION</span>테트리스 클리어 시 페이지 열림
+        </p>
         <div className="stack-head">
           <span>Interests</span>
           <span className="stack-status" aria-live="polite">
@@ -662,11 +664,9 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
             {(status === 'over' || status === 'won') && (
               <div className={`stack-overlay is-${status}`}>
                 <p className="stack-overlay-title">{status === 'over' ? 'GAME OVER' : 'CLEAR'}</p>
-                <p className="stack-overlay-text">
-                  {status === 'over'
-                    ? `${landed.length - 1}개를 쌓았어요. 빈틈 없이 쌓아야 8개를 모두 볼 수 있어요.`
-                    : '빈틈 없이 8개 사진을 모두 쌓았어요.'}
-                </p>
+                {status === 'over' && (
+                  <p className="stack-overlay-text">{`${landed.length - 1}개를 쌓았어요. 빈틈 없이 쌓아야 8개를 모두 볼 수 있어요.`}</p>
+                )}
                 {status === 'over' && (
                   <button type="button" className="stack-replay" onClick={reset}>
                     다시 하기

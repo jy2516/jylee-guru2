@@ -481,7 +481,21 @@ body:has(.game-screen) {
   }
 }
 
+.game-badge {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: var(--bg);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
 .game-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
   color: var(--navy);
   font-size: 0.95rem;
