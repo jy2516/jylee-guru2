@@ -438,6 +438,49 @@ body:has(.game-screen) {
   margin: auto;
 }
 
+.game-skip {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 1;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.game-skip:hover:not(:disabled) {
+  border-color: var(--navy);
+}
+
+.game-skip:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.game-skip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 좁은 화면에서는 건너뛰기 버튼과 안내 문구가 겹치지 않도록 위쪽을 비운다 */
+@media (max-width: 600px) {
+  .game-screen {
+    padding-top: 58px;
+  }
+
+  .game-panel {
+    --cell: clamp(28px, min((100vw - 40px) / 4, (100vh - 235px) / 10), 72px);
+    --cell: clamp(28px, min((100vw - 40px) / 4, (100dvh - 235px) / 10), 72px);
+  }
+}
+
 .game-guide {
   margin: 0;
   color: var(--navy);

@@ -304,6 +304,32 @@ function prefersReducedMotion() {
 
 const initialShape = toShape(pieceSpecs[0].cells)
 
+// One gap-free way to stack the pieces, in order: [clockwise turns, column]. Used by the skip button.
+const SOLUTION: [number, number][] = [
+  [0, 0],
+  [0, 1],
+  [0, 0],
+  [1, 3],
+  [3, 0],
+  [0, 1],
+  [0, 1],
+  [0, 0],
+]
+
+function solvedPieces(): LandedPiece[] {
+  const board = emptyBoard()
+  return pieceSpecs.map(({ id, cells, src, alt }, i) => {
+    const [turns, col] = SOLUTION[i]
+    let shape = toShape(cells)
+    for (let t = 0; t < turns; t++) shape = rotateClockwise(shape)
+    const row = findLandingRow(board, shape, col)
+    shape.cells.forEach(([x, y]) => {
+      board[row + y][col + x] = true
+    })
+    return { id, shape, col, row, src, alt }
+  })
+}
+
 type Rect = { left: number; top: number; width: number; height: number }
 
 type Finished = { pieces: LandedPiece[]; from: Rect }
@@ -495,6 +521,14 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
     timer.current = window.setTimeout(() => land(row), ms)
   }, [status, board, shape, col, land])
 
+  // Shows the finished board; the 'won' effect then sends it to the page as usual.
+  function skip() {
+    if (timer.current) window.clearTimeout(timer.current)
+    setFall(null)
+    setLanded(solvedPieces())
+    setStatus('won')
+  }
+
   function reset() {
     if (timer.current) window.clearTimeout(timer.current)
     setBoard(emptyBoard())
@@ -536,6 +570,9 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
 
   return (
     <section className={`game-screen${leaving ? ' is-leaving' : ''}`} aria-label="관심사 사진 테트리스">
+      <button type="button" className="game-skip" onClick={skip} disabled={status === 'won'}>
+        건너뛰기
+      </button>
       <div className="game-panel">
         <p className="game-guide">사진 8개를 빈틈없이 쌓으면 자기소개가 열려요</p>
         <div className="stack-head">
