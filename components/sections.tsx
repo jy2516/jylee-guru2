@@ -62,7 +62,7 @@ const projects: Project[] = [
     title: '(개인) KBO 기록 수집 및 분석 사이트 개발',
     period: '2026년 12월부터 현재',
     desc: '한국 야구의 10개 구단의 팀, 선수 기록을 쉽게 찾아볼 수 있는 웹사이트 개발',
-    link: { href: 'https://qrunkbo.com', label: '사이트 열기' },
+    link: { href: 'https://qrunkbo.com', label: '큐런 바로가기' },
     images: [
       { src: '/images/projects/qrun-player.jpg', alt: 'Qrun 선수 기록 화면', width: 1179, height: 2295 },
       { src: '/images/projects/qrun-home.jpg', alt: 'Qrun 홈 화면', width: 1179, height: 2337 },
@@ -156,7 +156,7 @@ export function ContactSection() {
       <h2 className="section-title">연락 및 링크</h2>
       <div className="btn-row">
         <LinkButton href="mailto:swu22138@gmail.com" label="swu22138@gmail.com" />
-        <LinkButton href="https://jy2516.github.io" label="GitHub 페이지" variant="outline" />
+        <LinkButton href="https://github.com/jy2516" label="GitHub 페이지" variant="outline" />
       </div>
     </section>
   )
