@@ -1,0 +1,126 @@
+import { LinkButton } from './link-button'
+import { SpotlightSurface } from './spotlight-surface'
+
+const profileMeta = [
+  { label: '학력', value: '서울여자대학교' },
+  { label: '전공', value: '정보보호학과, 경제학과 복수전공' },
+  { label: '자격증', value: '정보처리기사, 운전면허(2종보통)' },
+]
+
+const interests = [
+  {
+    emoji: '⚾',
+    title: '야구',
+    desc: 'KBO 데이터를 분석하고 최근에는 SABR에 가입하여 MLB 기록에도 관심이 있습니다.',
+  },
+  {
+    emoji: '📈',
+    title: '경제',
+    desc: '현재 자본주의와 금융시스템이 언제까지 유지될 수 있을지, 또 어떻게 변화하고 있는지 공부해보고 싶습니다.',
+  },
+  {
+    emoji: '🤖',
+    title: 'AI 관련 이슈',
+    desc: '기술 자체에도 관심이 있지만 이 기술 발전으로 인해 사회문화가 어떻게 변화할 것인지에 대해서 궁금합니다.',
+  },
+]
+
+const projects = [
+  {
+    title: '(팀) PBL 프로젝트',
+    period: '2026년 3월부터 현재까지',
+    desc: '청소년을 위한 LLM 가드레일(터주)을 설계 및 국어학에 기반한 자연어 처리 연구',
+    link: { href: 'https://pbl.swu.ac.kr/project/63', label: '프로젝트 보기' },
+  },
+  {
+    title: '(팀) 수협은행 리스크관리부 HOUSE VIEW 기사 작성',
+    period: '2026년 11월부터 12월',
+    desc: '은행 자체적으로 개발한 미국 경제 침체 모델을 활용한 분석',
+  },
+  {
+    title: '(개인) KBO 기록 수집 및 분석 사이트 개발',
+    period: '2026년 12월부터 현재',
+    desc: '한국 야구의 10개 구단의 팀, 선수 기록을 쉽게 찾아볼 수 있는 웹사이트 개발',
+    link: { href: 'https://qrunkbo.com', label: '사이트 열기' },
+  },
+]
+
+export function ProfileSection() {
+  return (
+    <section className="section" id="profile">
+      <h1 className="hero-name">이정연</h1>
+      <p className="hero-intro">
+        안녕하세요. 대학에서 컴퓨터와 경제학을 공부하고 있으며, 요즘 취미는 야구 데이터 분석입니다. 아이돌과
+        게임을 좋아합니다.
+      </p>
+      <dl className="meta-list">
+        {profileMeta.map(({ label, value }) => (
+          <div className="meta-row" key={label}>
+            <dt className="meta-label">{label}</dt>
+            <dd className="meta-value">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+export function InterestsSection() {
+  return (
+    <section className="section" id="interests">
+      <h2 className="section-title">관심사 및 가치관</h2>
+      <div className="grid-3">
+        {interests.map(({ emoji, title, desc }) => (
+          <SpotlightSurface key={title} className="card has-emoji">
+            <span className="card-emoji" aria-hidden="true">
+              {emoji}
+            </span>
+            <h3 className="card-title">{title}</h3>
+            <p className="card-desc">{desc}</p>
+          </SpotlightSurface>
+        ))}
+      </div>
+      <SpotlightSurface as="div" className="value-box">
+        <span className="value-label">나의 가치관</span>
+        <p className="value-text">
+          모든 하는 일의 목적과 방향성을 설정하는 것을 중요하게 생각합니다. 진행하다 보면 분명 바뀌겠지만, 지금 하고
+          있는 일을 통해 어떤 것을 얻고자 하는지 명확히 하고자 합니다.
+        </p>
+      </SpotlightSurface>
+    </section>
+  )
+}
+
+export function ProjectsSection() {
+  return (
+    <section className="section" id="projects">
+      <h2 className="section-title">프로젝트 및 대외활동</h2>
+      <div className="grid-3">
+        {projects.map(({ title, period, desc, link }) => (
+          <SpotlightSurface key={title} className="card">
+            <h3 className="card-title">{title}</h3>
+            <span className="card-period">{period}</span>
+            <p className="card-desc">{desc}</p>
+            {link && (
+              <div className="btn-row">
+                <LinkButton href={link.href} label={link.label} />
+              </div>
+            )}
+          </SpotlightSurface>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function ContactSection() {
+  return (
+    <section className="section" id="contact">
+      <h2 className="section-title">연락 및 링크</h2>
+      <div className="btn-row">
+        <LinkButton href="mailto:swu22138@gmail.com" label="swu22138@gmail.com" />
+        <LinkButton href="https://jy2516.github.io" label="GitHub 페이지" variant="outline" />
+      </div>
+    </section>
+  )
+}
