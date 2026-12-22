@@ -1,5 +1,6 @@
 import { LinkButton } from './link-button'
 import { StackSlot } from './interest-stack'
+import { ProjectMedia, type ProjectImage } from './project-media'
 import { SpotlightSurface } from './spotlight-surface'
 
 const profileMeta = [
@@ -26,23 +27,47 @@ const interests = [
   },
 ]
 
-const projects = [
+type Project = {
+  title: string
+  period: string
+  desc: string
+  link?: { href: string; label: string }
+  images?: ProjectImage[]
+}
+
+const projects: Project[] = [
   {
     title: '(팀) PBL 프로젝트',
     period: '2026년 3월부터 현재까지',
     desc: '청소년을 위한 LLM 가드레일(터주)을 설계 및 국어학에 기반한 자연어 처리 연구',
     link: { href: 'https://pbl.swu.ac.kr/project/63', label: '프로젝트 보기' },
+    images: [
+      { src: '/images/projects/pbl.jpg', alt: 'PBL 프로젝트 포스터', width: 2000, height: 2822, isDocument: true },
+    ],
   },
   {
     title: '(팀) 수협은행 리스크관리부 HOUSE VIEW 기사 작성',
     period: '2026년 11월부터 12월',
     desc: '은행 자체적으로 개발한 미국 경제 침체 모델을 활용한 분석',
+    images: [
+      {
+        src: '/images/projects/suhyup.jpg',
+        alt: '수협은행 HOUSE VIEW에 실린 기사',
+        width: 1179,
+        height: 1666,
+        isDocument: true,
+      },
+    ],
   },
   {
     title: '(개인) KBO 기록 수집 및 분석 사이트 개발',
     period: '2026년 12월부터 현재',
     desc: '한국 야구의 10개 구단의 팀, 선수 기록을 쉽게 찾아볼 수 있는 웹사이트 개발',
     link: { href: 'https://qrunkbo.com', label: '사이트 열기' },
+    images: [
+      { src: '/images/projects/qrun-player.jpg', alt: 'Qrun 선수 기록 화면', width: 1179, height: 2295 },
+      { src: '/images/projects/qrun-home.jpg', alt: 'Qrun 홈 화면', width: 1179, height: 2337 },
+    ],
   },
 ]
 
@@ -102,8 +127,9 @@ export function ProjectsSection() {
     <section className="section" id="projects">
       <h2 className="section-title">프로젝트 및 대외활동</h2>
       <div className="grid-3">
-        {projects.map(({ title, period, desc, link }) => (
+        {projects.map(({ title, period, desc, link, images }) => (
           <SpotlightSurface key={title} className="card">
+            {images && <ProjectMedia images={images} />}
             <h3 className="card-title">{title}</h3>
             <span className="card-period">{period}</span>
             <p className="card-desc">{desc}</p>
