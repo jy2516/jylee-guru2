@@ -646,6 +646,20 @@ body:has(.game-screen) {
   cursor: default;
 }
 
+/* 넓은 화면에서는 테트리스 바로 오른쪽 위에 붙인다 */
+@media (min-width: 601px) {
+  .game-panel {
+    position: relative;
+  }
+
+  .game-skip {
+    top: 0;
+    right: auto;
+    left: calc(100% + 16px);
+    white-space: nowrap;
+  }
+}
+
 /* 좁은 화면에서는 건너뛰기 버튼과 안내 문구가 겹치지 않도록 위쪽을 비운다 */
 @media (max-width: 600px) {
   .game-screen {

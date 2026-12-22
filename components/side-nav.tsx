@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 const navItems = [
   { id: 'profile', label: '기본 정보' },
   { id: 'interests', label: '관심사 및 가치관' },
-  { id: 'projects', label: '프로젝트 및 대외활동' },
+  { id: 'projects', label: '최근 프로젝트 및 활동' },
   { id: 'contact', label: '연락 및 링크' },
 ]
 

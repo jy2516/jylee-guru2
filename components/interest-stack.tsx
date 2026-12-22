@@ -576,10 +576,10 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
 
   return (
     <section className={`game-screen${leaving ? ' is-leaving' : ''}`} aria-label="관심사 사진 테트리스">
-      <button type="button" className="game-skip" onClick={skip} disabled={status === 'won'}>
-        건너뛰기
-      </button>
       <div className="game-panel">
+        <button type="button" className="game-skip" onClick={skip} disabled={status === 'won'}>
+          건너뛰기
+        </button>
         <p className="game-guide">
           <span className="game-badge">MISSION</span>테트리스 클리어 시 페이지 열림
         </p>

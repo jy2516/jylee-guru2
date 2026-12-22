@@ -46,7 +46,7 @@ const projects: Project[] = [
   {
     title: '(팀) PBL 프로젝트',
     period: '2026년 3월부터 현재까지',
-    desc: '청소년을 위한 LLM 가드레일(터주)을 설계 및 국어학에 기반한 자연어 처리 연구',
+    desc: '청소년을 위한 LLM 가드레일(터주) 설계 및 국어학에 기반한 자연어 처리 연구',
     link: { href: 'https://pbl.swu.ac.kr/project/63', label: '프로젝트 보기' },
     images: [
       { src: '/images/projects/pbl.jpg', alt: 'PBL 프로젝트 포스터', width: 2000, height: 2822, isDocument: true },
@@ -141,7 +141,7 @@ export function InterestsSection() {
 export function ProjectsSection() {
   return (
     <section className="section" id="projects">
-      <h2 className="section-title">프로젝트 및 대외활동</h2>
+      <h2 className="section-title">최근 프로젝트 및 활동</h2>
       <div className="grid-3">
         {projects.map(({ title, period, desc, link, images }) => (
           <SpotlightSurface key={title} className="card">
