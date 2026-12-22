@@ -304,10 +304,6 @@ function placement(shape: Shape, col: number, boardRow: number): CSSProperties {
   }
 }
 
-function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 const initialShape = toShape(pieceSpecs[0].cells)
 
 // One gap-free way to stack the pieces, in order: [clockwise turns, column]. Used by the skip button.
@@ -402,7 +398,7 @@ export function StackIntro({ children }: { children: ReactNode }) {
 
   const handleWin = useCallback((pieces: LandedPiece[], from: Rect) => {
     setFinished({ pieces, from })
-    setPhase(prefersReducedMotion() ? 'done' : 'flying')
+    setPhase('flying')
   }, [])
 
   useLayoutEffect(() => {
@@ -525,10 +521,6 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
   const drop = useCallback(() => {
     if (status !== 'playing') return
     const row = findLandingRow(board, shape, col)
-    if (prefersReducedMotion()) {
-      land(row)
-      return
-    }
     const ms = BASE_DROP_MS + (row + shape.h) * MS_PER_ROW
     setStatus('falling')
     setFall({ row, ms })

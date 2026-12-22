@@ -1156,14 +1156,6 @@ body:has(.game-screen) {
     transform: scaleX(1);
   }
 
-  .stack-piece,
-  .stack-shape,
-  .stack-img,
-  .stack-ghost,
-  .stack-hint {
-    animation: none !important;
-  }
-
   .frame-surface,
   .frame-surface::before,
   .btn,
