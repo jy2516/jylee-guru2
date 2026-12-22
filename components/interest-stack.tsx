@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { ArrowDown, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, Play, RotateCw } from 'lucide-react'
 import {
   createContext,
   useCallback,
@@ -335,6 +335,8 @@ function solvedPieces(): LandedPiece[] {
 const SOLVED = solvedPieces()
 // Same breakpoint as the mobile layout in globals.css. Wider screens skip the game.
 const DESKTOP_QUERY = '(min-width: 821px)'
+// From this width the page has a side column with room to play in place.
+const ASIDE_QUERY = '(min-width: 1140px)'
 
 type Rect = { left: number; top: number; width: number; height: number }
 
@@ -343,7 +345,27 @@ type Finished = { pieces: LandedPiece[]; from: Rect }
 // 'game': the tetris covers the page. 'flying': the finished board travels to its slot. 'done': the page.
 type Phase = 'game' | 'flying' | 'done'
 
-const StackContext = createContext<{ phase: Phase; pieces: LandedPiece[] }>({ phase: 'game', pieces: SOLVED })
+// 'intro': covers the page on phones. 'replay': same, opened by the button. 'aside': played in the side column.
+type Variant = 'intro' | 'replay' | 'aside'
+
+type StackState = {
+  phase: Phase
+  pieces: LandedPiece[]
+  isReplay: boolean
+  isPlayingAside: boolean
+  isRestart: boolean
+  play: () => void
+  quit: () => void
+  finishAside: (pieces: LandedPiece[], from: Rect) => void
+}
+
+const StackContext = createContext<StackState | null>(null)
+
+function useStack() {
+  const stack = useContext(StackContext)
+  if (!stack) throw new Error('useStack must be used inside StackIntro')
+  return stack
+}
 
 function FinishedBoard({ pieces }: { pieces: LandedPiece[] }) {
   return pieces.map((piece) => (
@@ -374,21 +396,51 @@ function FinishedBoard({ pieces }: { pieces: LandedPiece[] }) {
 
 // The place on the page where the finished board ends up. CSS shows one slot per screen size.
 export function StackSlot({ className }: { className: string }) {
-  const { phase, pieces } = useContext(StackContext)
+  const { phase, pieces, isReplay } = useStack()
   return (
-    <div className={`stack-slot ${className}${phase === 'done' ? ' is-filled' : ''}`} data-stack-slot="">
+    <div
+      className={`stack-slot ${className}${phase === 'done' ? ' is-filled' : ''}${isReplay && phase !== 'done' ? ' is-away' : ''}`}
+      data-stack-slot=""
+    >
       <FinishedBoard pieces={pieces} />
     </div>
   )
 }
 
-export function StackAside() {
+function PlayButton({ label }: { label: string }) {
+  const { play } = useStack()
   return (
-    <aside className="stack-aside" aria-label="완성한 관심사 사진 테트리스">
-      <div className="stack-head">
-        <span>Interests</span>
-      </div>
-      <StackSlot className="stack-slot-aside" />
+    <button type="button" className="stack-play" onClick={play}>
+      <Play aria-hidden="true" />
+      <span>{label}</span>
+    </button>
+  )
+}
+
+export function StackHero() {
+  return (
+    <div className="stack-hero">
+      <StackSlot className="stack-slot-hero" />
+      <PlayButton label="테트리스 하기" />
+    </div>
+  )
+}
+
+export function StackAside() {
+  const { isPlayingAside, isRestart, finishAside, quit } = useStack()
+  return (
+    <aside className="stack-aside" aria-label="관심사 사진 테트리스">
+      {isPlayingAside ? (
+        <StackGame variant="aside" autoFocus={isRestart} onWin={finishAside} onQuit={quit} />
+      ) : (
+        <>
+          <div className="stack-head">
+            <span>Interests</span>
+          </div>
+          <StackSlot className="stack-slot-aside" />
+          <PlayButton label="다시 하기" />
+        </>
+      )}
     </aside>
   )
 }
@@ -396,6 +448,10 @@ export function StackAside() {
 export function StackIntro({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>('game')
   const [finished, setFinished] = useState<Finished | null>(null)
+  const [isReplay, setIsReplay] = useState(false)
+  // The side column starts as an empty board, ready to play.
+  const [isPlayingAside, setIsPlayingAside] = useState(true)
+  const [isRestart, setIsRestart] = useState(false)
   const flight = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
 
@@ -413,6 +469,26 @@ export function StackIntro({ children }: { children: ReactNode }) {
   const handleWin = useCallback((pieces: LandedPiece[], from: Rect) => {
     setFinished({ pieces, from })
     setPhase('flying')
+  }, [])
+
+  const play = useCallback(() => {
+    if (window.matchMedia(ASIDE_QUERY).matches) {
+      setIsRestart(true)
+      setIsPlayingAside(true)
+      return
+    }
+    setIsReplay(true)
+    setPhase('game')
+  }, [])
+
+  const quit = useCallback(() => {
+    setIsPlayingAside(false)
+    setPhase('done')
+  }, [])
+
+  const finishAside = useCallback((pieces: LandedPiece[], from: Rect) => {
+    setFinished({ pieces, from })
+    setIsPlayingAside(false)
   }, [])
 
   useLayoutEffect(() => {
@@ -439,15 +515,34 @@ export function StackIntro({ children }: { children: ReactNode }) {
   }, [phase, finished])
 
   useEffect(() => {
-    if (phase === 'done' && finished) page.current?.focus({ preventScroll: true })
-  }, [phase, finished])
+    if (phase === 'flying') return () => page.current?.focus({ preventScroll: true })
+  }, [phase])
 
   return (
-    <StackContext.Provider value={{ phase, pieces: finished?.pieces ?? SOLVED }}>
+    <StackContext.Provider
+      value={{
+        phase,
+        pieces: finished?.pieces ?? SOLVED,
+        isReplay,
+        isPlayingAside,
+        isRestart,
+        play,
+        quit,
+        finishAside,
+      }}
+    >
       <div ref={page} className="page-shell" inert={phase !== 'done'} tabIndex={-1}>
         {children}
       </div>
-      {phase !== 'done' && <StackGame leaving={phase === 'flying'} onWin={handleWin} />}
+      {phase !== 'done' && (
+        <StackGame
+          variant={isReplay ? 'replay' : 'intro'}
+          autoFocus={isReplay}
+          leaving={phase === 'flying'}
+          onWin={handleWin}
+          onQuit={quit}
+        />
+      )}
       {phase === 'flying' && finished && (
         <div ref={flight} className="stack-flight" style={finished.from} aria-hidden="true">
           <FinishedBoard pieces={finished.pieces} />
@@ -457,7 +552,19 @@ export function StackIntro({ children }: { children: ReactNode }) {
   )
 }
 
-function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: LandedPiece[], from: Rect) => void }) {
+function StackGame({
+  variant,
+  autoFocus = false,
+  leaving = false,
+  onWin,
+  onQuit,
+}: {
+  variant: Variant
+  autoFocus?: boolean
+  leaving?: boolean
+  onWin: (pieces: LandedPiece[], from: Rect) => void
+  onQuit: () => void
+}) {
   const [board, setBoard] = useState(emptyBoard)
   const [landed, setLanded] = useState<LandedPiece[]>([])
   const [index, setIndex] = useState(0)
@@ -467,6 +574,11 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
   const [fall, setFall] = useState<{ row: number; ms: number } | null>(null)
   const timer = useRef<number | null>(null)
   const well = useRef<HTMLDivElement>(null)
+  const screen = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (autoFocus) screen.current?.querySelector<HTMLElement>('.stack-board')?.focus({ preventScroll: true })
+  }, [autoFocus])
 
   useEffect(
     () => () => {
@@ -484,6 +596,7 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
     return () => window.clearTimeout(hold)
   }, [status, landed, onWin])
 
+  const quitLabel = variant === 'aside' ? '완성본 보기' : '그만하기'
   const spec = pieceSpecs[index]
   const upcoming = pieceSpecs[index + 1]
   const active = status === 'playing' || status === 'falling'
@@ -564,6 +677,8 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return
+      // Beside the page, leave the arrow keys to scrolling unless the game has the focus.
+      if (variant === 'aside' && !screen.current?.contains(e.target as Node)) return
       const onButton = e.target instanceof HTMLElement && e.target.closest('button')
       if (onButton && (e.key === ' ' || e.key === 'Enter')) return
       const actions: Record<string, () => void> = {
@@ -583,20 +698,31 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [move, rotate, drop])
+  }, [variant, move, rotate, drop])
 
   const statusText =
     status === 'over' ? '천장에 닿았어요' : status === 'won' ? '8개 모두 완성!' : `${index + 1} / ${pieceSpecs.length}`
 
   return (
-    <section className={`game-screen${leaving ? ' is-leaving' : ''}`} aria-label="관심사 사진 테트리스">
+    <section
+      ref={screen}
+      className={`${variant === 'aside' ? 'game-aside' : 'game-screen'}${variant === 'replay' ? ' is-replay' : ''}${leaving ? ' is-leaving' : ''}`}
+      aria-label="관심사 사진 테트리스"
+    >
       <div className="game-panel">
-        <button type="button" className="game-skip" onClick={skip} disabled={status === 'won'}>
-          건너뛰기
+        <button
+          type="button"
+          className="game-skip"
+          onClick={variant === 'intro' ? skip : onQuit}
+          disabled={status === 'won'}
+        >
+          {variant === 'intro' ? '건너뛰기' : quitLabel}
         </button>
-        <p className="game-guide">
-          <span className="game-badge">MISSION</span>테트리스 클리어 시 페이지 열림
-        </p>
+        {variant === 'intro' && (
+          <p className="game-guide">
+            <span className="game-badge">MISSION</span>테트리스 클리어 시 페이지 열림
+          </p>
+        )}
         <div className="stack-head">
           <span>Interests</span>
           <span className="stack-status" aria-live="polite">
@@ -691,8 +817,8 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
                     <button type="button" className="stack-replay" onClick={reset}>
                       다시 하기
                     </button>
-                    <button type="button" className="stack-replay" onClick={skip}>
-                      페이지 바로가기
+                    <button type="button" className="stack-replay" onClick={variant === 'intro' ? skip : onQuit}>
+                      {variant === 'intro' ? '페이지 바로가기' : quitLabel}
                     </button>
                   </>
                 )}
@@ -729,7 +855,7 @@ function StackGame({ leaving, onWin }: { leaving: boolean; onWin: (pieces: Lande
             <span>떨어뜨리기</span>
           </button>
         </div>
-        <p className="stack-keys">← → 이동 · ↑ 회전 · Space 떨어뜨리기</p>
+        <p className="stack-keys">{variant === 'aside' && '보드 클릭 후 '}← → 이동 · ↑ 회전 · Space 떨어뜨리기</p>
       </div>
     </section>
   )

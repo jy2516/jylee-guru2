@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { LinkButton } from './link-button'
-import { StackSlot } from './interest-stack'
+import { StackHero } from './interest-stack'
 import { ProjectMedia, type ProjectImage } from './project-media'
 import { SpotlightSurface } from './spotlight-surface'
 
@@ -91,7 +91,7 @@ export function ProfileSection() {
   return (
     <section className="section" id="profile">
       <div className="hero">
-        <StackSlot className="stack-slot-hero" />
+        <StackHero />
         <div className="hero-text">
           <Image
             src="/images/profile.jpg"
