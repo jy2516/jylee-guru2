@@ -342,7 +342,12 @@ body {
   z-index: 1;
 }
 
+.value-line {
+  display: block;
+}
+
 .value-text {
+  word-break: keep-all;
   position: relative;
   margin: 0;
   font-size: 0.96rem;

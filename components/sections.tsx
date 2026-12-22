@@ -130,8 +130,10 @@ export function InterestsSection() {
       <SpotlightSurface as="div" className="value-box">
         <span className="value-label">나의 가치관</span>
         <p className="value-text">
-          모든 하는 일의 목적과 방향성을 설정하는 것을 중요하게 생각합니다. 진행하다 보면 분명 바뀌겠지만, 지금 하고
-          있는 일을 통해 어떤 것을 얻고자 하는지 명확히 하고자 합니다.
+          <span className="value-line">모든 하는 일의 목적과 방향성을 설정하는 것을 중요하게 생각합니다.</span>
+          <span className="value-line">
+            진행하다 보면 분명 바뀌겠지만, 지금 하고 있는 일을 통해 어떤 것을 얻고자 하는지 명확히 하고자 합니다.
+          </span>
         </p>
       </SpotlightSurface>
     </section>
